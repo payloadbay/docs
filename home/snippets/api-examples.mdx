@@ -1,0 +1,68 @@
+## Examples
+
+The examples use an API token created in your account settings. Replace the instance URL, the token and the identifiers with your own.
+
+### List projects
+
+Send the token as a bearer credential.
+
+<Tabs groupId="api-client" persist items={['curl', 'JavaScript']}>
+<Tab value="curl">
+
+```sh
+curl "$PUBLIC_URL/api/v1/projects" \
+  -H "authorization: Bearer $PAYLOADBAY_TOKEN"
+```
+
+</Tab>
+<Tab value="JavaScript">
+
+```js
+const response = await fetch(`${process.env.PUBLIC_URL}/api/v1/projects`, {
+  headers: { authorization: `Bearer ${process.env.PAYLOADBAY_TOKEN}` },
+});
+
+console.log(await response.json());
+```
+
+</Tab>
+</Tabs>
+
+### Replay an event
+
+A replay needs a stable `idempotency-key`. Repeating the same key with the same input reuses the operation.
+
+<Tabs groupId="api-client" persist items={['curl', 'JavaScript']}>
+<Tab value="curl">
+
+```sh
+curl -X POST "$PUBLIC_URL/api/v1/events/$EVENT_ID/replay" \
+  -H "authorization: Bearer $PAYLOADBAY_TOKEN" \
+  -H "idempotency-key: replay-$EVENT_ID-1"
+```
+
+</Tab>
+<Tab value="JavaScript">
+
+```js
+const response = await fetch(`${process.env.PUBLIC_URL}/api/v1/events/${eventId}/replay`, {
+  method: 'POST',
+  headers: {
+    authorization: `Bearer ${process.env.PAYLOADBAY_TOKEN}`,
+    'idempotency-key': `replay-${eventId}-1`,
+  },
+});
+
+console.log(response.status);
+```
+
+</Tab>
+</Tabs>
+
+<Callout type="warn" title="Requests have real effects">
+The playground on each operation page sends the request you build to the instance you enter. Use a disposable instance and synthetic data, never production secrets.
+</Callout>
+
+## Operations
+
+Every operation of the versioned `/api/v1` interface has its own page in this section, grouped by resource. Each page lists the parameters, the request body schema and the responses, and can send a request from the playground.

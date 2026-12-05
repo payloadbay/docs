@@ -79,7 +79,7 @@ for (const file of pages) {
 }
 
 const emoji = /\p{Extended_Pictographic}/u;
-const siteOwned = [path.join(root, "home", "index.mdx"), path.join(root, "docs.config.json"), ...walk(path.join(root, "src"), ".tsx"), ...walk(path.join(root, "src"), ".ts")];
+const siteOwned = [...walk(path.join(root, "home"), ".mdx"), path.join(root, "docs.config.json"), ...walk(path.join(root, "src"), ".tsx"), ...walk(path.join(root, "src"), ".ts")];
 for (const file of siteOwned) {
   if (file.includes(`${path.sep}generated${path.sep}`)) continue;
   readFileSync(file, "utf8").split("\n").forEach((line, index) => {

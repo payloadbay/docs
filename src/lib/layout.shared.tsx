@@ -13,7 +13,6 @@ export function baseOptions(): BaseLayoutProps {
       url: '/',
     },
     links: [
-      { text: 'Self-hosting', url: '/self-hosting', active: 'nested-url' },
       { text: 'Website', url: 'https://payloadbay.dev', external: true },
     ],
     githubUrl: `https://github.com/${productRepo.user}/${productRepo.repo}`,

@@ -14,3 +14,6 @@ export const docsRepo = {
   user: 'payloadbay',
   repo: 'docs',
 };
+
+// The code that generates the OpenAPI document, in the product repository.
+export const openapiSource = 'packages/contracts/src/openapi.ts';
