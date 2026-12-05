@@ -364,6 +364,8 @@ async function main() {
       const authored = group.authored || [];
       mkdirSync(path.join(contentDir, group.slug), { recursive: true });
       for (const name of authored) cpSync(path.join(root, "home", `${name}.mdx`), path.join(contentDir, group.slug, `${name}.mdx`));
+      // The group holding the site entry page: src/lib/source.ts serves it at "/".
+      if (group.entry) cpSync(path.join(root, "home", `${group.entry}.mdx`), path.join(contentDir, group.slug, `${group.entry}.mdx`));
       // A group with `rest` also holds generated pages (the API reference): src/lib/source.ts merges its meta.json.
       if (group.rest) continue;
       const hasIndex = plan.included.some((entry) => entry.group.slug === group.slug && entry.index);
@@ -373,15 +375,12 @@ async function main() {
         ...(group.description ? { description: group.description } : {}),
         ...(group.icon ? { icon: group.icon } : {}),
         root: true,
-        pages: [...(hasIndex ? ["index"] : []), ...pages.map((entry) => path.posix.basename(entry.route)), ...authored],
+        pages: [...(group.entry ? [group.entry] : []), ...(hasIndex ? ["index"] : []), ...pages.map((entry) => path.posix.basename(entry.route)), ...authored],
       };
       writeFileSync(path.join(contentDir, group.slug, "meta.json"), `${JSON.stringify(meta, null, 2)}\n`);
     }
-    // The landing page (content/index.mdx) is rendered by the home layout and is not part of the sidebar tree.
     const rootPages = groups.map((group) => group.slug);
     writeFileSync(path.join(contentDir, "meta.json"), `${JSON.stringify({ pages: rootPages }, null, 2)}\n`);
-
-    cpSync(path.join(root, "home", "index.mdx"), path.join(contentDir, "index.mdx"));
 
     const operations = await writeOpenApi(config, repoRoot);
 

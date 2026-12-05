@@ -21,6 +21,7 @@
     {
       "title": "Get started",
       "slug": "get-started",
+      "entry": "introduction",
       "icon": "Rocket",
       "description": "Run Payload Bay and receive a first webhook",
       "pages": [
