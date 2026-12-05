@@ -5,25 +5,23 @@ description: Install, operate and integrate Payload Bay, the self-hosted webhook
 
 Payload Bay is an open-source, self-hosted webhook gateway. It receives webhooks from providers, stores each one durably, optionally verifies and transforms it with a script, and delivers it to your applications with retries. These pages cover installing an instance, operating it and using its API.
 
-<Callout type="warn" title="Alpha software">
-  Payload Bay has no published release yet. The installation guides describe the current release candidate, and the Runner is unreleased development software. See the [release policy](/releases/policy) for what is and is not tested.
-</Callout>
+## Self-hosting
 
-## Get started
+Start with the [Self-hosting](/self-hosting) page. It leads from choosing a setup through installation and the first owner to backups and upgrades.
 
 <Steps>
 <Step>
 
 ### Install an instance
 
-Follow the [installation guide](/get-started/installation) for the Docker Compose setup, or use the smaller [single-container deployment](/get-started/single-container) to try it out.
+Follow the [installation guide](/self-hosting/installation) for the Docker Compose setup, or use the smaller [single-container deployment](/self-hosting/single-container) to try it out.
 
 </Step>
 <Step>
 
-### Secure it
+### Secure it and create the first owner
 
-Review the [public instance checklist](/self-hosting/public-instance) and [authentication](/self-hosting/authentication) before you expose the instance to the internet.
+Review the [public instance checklist](/self-hosting/public-instance) and [authentication](/self-hosting/authentication) before you expose the instance to the internet, then [create the first owner](/get-started#create-the-first-owner).
 
 </Step>
 <Step>
@@ -40,9 +38,9 @@ Pick a provider in the [integration examples](/get-started/first-webhook), copy 
 - [API](/using/api): the versioned `/api/v1` interface, tokens and what each call can do.
 - [Permissions](/using/permissions): how organization, workspace and project access combine.
 - [Request protection](/using/request-protection): limits and checks applied to incoming requests.
-- [Backup](/self-hosting/backup) and [retention](/self-hosting/retention): keep your data safe and your database small.
+- [Backup](/self-hosting/backup), [upgrades](/self-hosting/upgrades) and [retention](/self-hosting/retention): keep your data safe, current and your database small.
 - [Runner overview](/runner/overview): deliver to receivers on a private network without opening a port.
 
 ## Contribute
 
-These pages are written in the [Payload Bay repository](https://github.com/payloadbay/payloadbay/tree/master/docs) next to the code they describe, and this site rebuilds from it automatically. Each guide has an edit link at the bottom that opens the source file there.
+Every page has an **Edit this page** link that opens its source file in the Payload Bay repository. See [Contributing to the docs](/project/contributing).

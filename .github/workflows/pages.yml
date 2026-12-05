@@ -3,18 +3,16 @@ on:
   push:
     branches: [master]
   pull_request:
-  # The product repository sends this event when its docs/ folder changes.
-  repository_dispatch:
-    types: [docs-updated]
   workflow_dispatch:
     inputs:
       ref:
         description: Product repository ref to build the docs from
         default: master
         required: false
-  # Fallback in case a dispatch is missed.
+  # The product repository is public and fetched anonymously, so no token or
+  # dispatch is needed: a merged docs change is published by the next run.
   schedule:
-    - cron: "17 * * * *"
+    - cron: "7,37 * * * *"
 permissions:
   contents: read
 concurrency:

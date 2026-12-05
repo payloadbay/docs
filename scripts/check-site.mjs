@@ -52,6 +52,32 @@ for (const file of pages) {
   }
 }
 
+// Every synced page must offer an "Edit this page" link to its real source file
+// in the product repository, and that file must exist in the fetched docs/ folder.
+const info = JSON.parse(readFileSync(path.join(root, "src", "generated", "source.json"), "utf8"));
+const editBase = `https://github.com/${info.repository}/edit/${info.defaultRef}/`;
+const sourceFiles = new Set(info.files);
+const editLink = (html) => html.match(/<a[^>]*href="([^"]+)"[^>]*>(?:(?!<\/a>).)*Edit this page/s)?.[1];
+let editChecked = 0;
+for (const { route, source } of info.routes) {
+  const file = resolveFile(route);
+  if (!file) {
+    failures.push(`${route}: page missing from out/`);
+    continue;
+  }
+  const href = editLink(readFileSync(file, "utf8"));
+  editChecked += 1;
+  if (href !== `${editBase}${source}`) failures.push(`${route}: edit link ${href} should be ${editBase}${source}`);
+  if (!sourceFiles.has(source)) failures.push(`${route}: source ${source} does not exist in ${info.repository}`);
+}
+for (const file of pages) {
+  const rel = path.relative(out, file);
+  if (/^(404|_not-found)/.test(rel)) continue;
+  const href = editLink(readFileSync(file, "utf8"));
+  if (!href) failures.push(`${rel}: no "Edit this page" link`);
+  else if (!href.startsWith(editBase) && !href.startsWith("https://github.com/payloadbay/docs/edit/master/home/")) failures.push(`${rel}: unexpected edit link ${href}`);
+}
+
 const emoji = /\p{Extended_Pictographic}/u;
 const siteOwned = [path.join(root, "home", "index.mdx"), path.join(root, "docs.config.json"), ...walk(path.join(root, "src"), ".tsx"), ...walk(path.join(root, "src"), ".ts")];
 for (const file of siteOwned) {
@@ -66,4 +92,4 @@ if (failures.length) {
   console.error(`\n${failures.length} problem(s) found.`);
   process.exit(1);
 }
-console.log(`Checked ${checked} internal references across ${pages.length} pages: all resolve.`);
+console.log(`Checked ${checked} internal references and ${editChecked} edit links across ${pages.length} pages: all resolve.`);

@@ -2,7 +2,7 @@
 
 This repository builds the Payload Bay documentation site (docs.payloadbay.dev)
 with Fumadocs on Next.js static export. It contains no documentation content.
-Pages are fetched from `docs/` in payloadbay/payloadbay by `scripts/sync-docs.mjs`
+Pages are fetched anonymously (no token) from `docs/` in payloadbay/payloadbay by `scripts/sync-docs.mjs`
 and written to `content/`, which is gitignored. Fix wording in the product
 repository, not here.
 

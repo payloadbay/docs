@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { buildPlan, extractDescription, extractTitle, isExcluded, rewriteLinks } from "./sync-docs.mjs";
+import { buildPlan, extractDescription, extractTitle, isExcluded, rewriteLinks, splitSummary } from "./sync-docs.mjs";
 
 const context = {
   routes: new Map([
@@ -57,4 +57,20 @@ test("unmapped, non-excluded pages go to the fallback group in config order", ()
   const plan = buildPlan(["a.md", "b.md", "new.md", "review-1.md"], config);
   assert.deepEqual(plan.included.map((entry) => entry.route), ["/g/b", "/g/a", "/more/new"]);
   assert.deepEqual(plan.skipped, ["review-1.md"]);
+});
+
+test("a plain summary paragraph moves to the description, a linked one stays", () => {
+  const plain = splitSummary("This page explains how to install Payload Bay.\n\nMore text.\n");
+  assert.equal(plain.description, "This page explains how to install Payload Bay.");
+  assert.equal(plain.body.trim(), "More text.");
+  assert.equal(plain.inBody, false);
+  const linked = splitSummary("See the [guide](a.md) for how to install Payload Bay.\n\nMore.\n");
+  assert.match(linked.body, /guide/);
+  assert.equal(linked.inBody, true);
+});
+
+test("an index page maps to the group route", () => {
+  const config = { exclude: [], fallbackGroup: { title: "More", slug: "more" }, groups: [{ title: "G", slug: "g", pages: [{ source: "a.md", slug: "index" }, { source: "b.md", slug: "b" }] }] };
+  const { included } = buildPlan(["a.md", "b.md"], config);
+  assert.deepEqual(included.map((entry) => entry.route), ["/g", "/g/b"]);
 });

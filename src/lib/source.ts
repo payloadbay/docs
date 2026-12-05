@@ -8,7 +8,7 @@ const docs = defineDocs({
   dir: 'content',
   docs: {
     // `source` is the path of the page inside the product repository docs/ folder.
-    schema: pageSchema.extend({ source: z.string().optional() }),
+    schema: pageSchema.extend({ source: z.string().optional(), descriptionInBody: z.boolean().optional() }),
     postprocess: {
       includeProcessedMarkdown: true,
     },

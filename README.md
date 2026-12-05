@@ -6,7 +6,7 @@ Source of the documentation site at https://docs.payloadbay.dev, built with
 The documentation itself lives in [`docs/`](https://github.com/payloadbay/payloadbay/tree/master/docs)
 in the product repository and is written as plain Markdown next to the code.
 This repository holds no content: `scripts/sync-docs.mjs` fetches it at build
-time, takes each title from the first H1, rewrites relative links to site routes,
+time, takes each title and summary from the first H1 and paragraph, rewrites relative links to site routes,
 drops internal notes (dated reviews, audits, plans, specs) and generates the
 navigation from `docs.config.json`.
 
@@ -32,13 +32,12 @@ Environment variables for the sync step:
 
 ## Deployment
 
-`.github/workflows/pages.yml` builds and deploys on push to `master`, on
-`repository_dispatch` of type `docs-updated`, on manual dispatch and hourly as a
-fallback. For the product repository to trigger it, add a workflow that runs on
-pushes to `docs/**` on `master` and calls
-`POST /repos/payloadbay/docs/dispatches` with `{"event_type":"docs-updated"}`,
-authenticated by a fine-grained token (secret `DOCS_DISPATCH_TOKEN`) limited to
-the `payloadbay/docs` repository with the Contents: write permission.
+`.github/workflows/pages.yml` builds and deploys on push to `master`, on manual
+dispatch (Actions > Docs > Run workflow, optionally with another product ref) and
+every 30 minutes. The product repository is public and the sync fetches it
+anonymously, so the site needs no token, secret or dispatch from the product
+repository. A merged change to `docs/` appears within about half an hour.
+Scheduled runs always build `master` of the product repository.
 See DOMAIN.md for DNS and the custom domain.
 
 ## Brand
@@ -48,3 +47,10 @@ from [payloadbay/brand at fd74f583b088dbd2986994951b142e12415af172](https://gith
 Inter comes from `@fontsource-variable/inter` (OFL notice in `public/brand/INTER-LICENSE.txt`).
 
 This source is AGPL-3.0-only; see LICENSE.
+
+## Editing pages
+
+Every page has an "Edit this page" link. For synced pages it opens the source
+file in `payloadbay/payloadbay` (`docs/<path>` on `master`), which is the only
+place their text lives. The few site-owned pages in `home/` link to this
+repository. `bun run check` verifies every such link against the synced files.

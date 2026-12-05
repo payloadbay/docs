@@ -66,19 +66,36 @@ export function stripInline(text) {
     .trim();
 }
 
-export function extractDescription(body) {
+// Finds the first plain paragraph. `whole` is true when the description is that
+// paragraph unchanged (not shortened), which makes it safe to move out of the body.
+function findSummary(body) {
   const blocks = body.split(/\n\s*\n/);
   for (const block of blocks) {
     const trimmed = block.trim();
     if (!trimmed || /^(#|>|[-*+]\s|\d+\.\s|\||```|~~~|<)/.test(trimmed)) continue;
     const text = stripInline(trimmed);
     if (text.length < 20) continue;
-    if (text.length <= 200) return text;
+    if (text.length <= 200) return { block, text, whole: true };
     const cut = text.slice(0, 200);
     const sentence = cut.match(/^(.*[.!?])\s/);
-    return sentence ? sentence[1] : `${cut.replace(/\s+\S*$/, "")}...`;
+    return { block, text: sentence ? sentence[1] : `${cut.replace(/\s+\S*$/, "")}...`, whole: false };
   }
   return undefined;
+}
+
+export function extractDescription(body) {
+  return findSummary(body)?.text;
+}
+
+// The page header already shows the description, so a summary paragraph that is
+// reproduced verbatim as the description (no links or code) is removed from the body.
+// Otherwise the paragraph stays and the header description is hidden.
+export function splitSummary(body) {
+  const summary = findSummary(body);
+  if (!summary) return { description: undefined, body, inBody: false };
+  const plain = summary.whole && summary.text === summary.block.replace(/\s+/g, " ").trim();
+  if (plain) return { description: summary.text, body: body.replace(summary.block, "").replace(/^\s+/, ""), inBody: false };
+  return { description: summary.text, body, inBody: true };
 }
 
 // Resolves a relative link found in `fromFile` (docs-relative path).
@@ -121,7 +138,8 @@ export function buildPlan(files, config) {
   const mapped = new Map();
   for (const group of config.groups) {
     for (const page of group.pages) {
-      mapped.set(page.source, { group, page, route: `/${group.slug}/${page.slug}` });
+      const index = page.slug === "index";
+      mapped.set(page.source, { group, page, index, route: index ? `/${group.slug}` : `/${group.slug}/${page.slug}` });
     }
   }
   const included = [];
@@ -137,6 +155,7 @@ export function buildPlan(files, config) {
   const fallbackPages = unmapped.map((file) => ({
     file,
     group: fallback,
+    index: false,
     page: { source: file, slug: path.posix.basename(file, ".md").toLowerCase() },
     route: `/${fallback.slug}/${path.posix.basename(file, ".md").toLowerCase()}`,
   }));
@@ -204,39 +223,60 @@ function main() {
       const raw = readFileSync(path.join(directory, entry.file), "utf8");
       const { title: heading, body } = extractTitle(raw);
       const title = entry.page.title || heading || path.posix.basename(entry.file, ".md");
-      const rewritten = rewriteLinks(body, { ...linkContext, fromFile: entry.file });
-      const description = extractDescription(body);
+      const { description, body: pageBody, inBody } = splitSummary(body);
+      const rewritten = rewriteLinks(pageBody, { ...linkContext, fromFile: entry.file });
       const frontmatter = [
         "---",
         `title: ${yamlString(title)}`,
         description ? `description: ${yamlString(description)}` : null,
+        inBody ? "descriptionInBody: true" : null,
         `source: ${yamlString(`${config.source.docsPath}/${entry.file}`)}`,
         "---",
         "",
       ]
         .filter((line) => line !== null)
         .join("\n");
-      const target = path.join(contentDir, entry.route.slice(1) + ".md");
+      const base = path.join(contentDir, entry.route.slice(1));
+      const target = entry.index ? path.join(base, "index.md") : `${base}.md`;
       mkdirSync(path.dirname(target), { recursive: true });
       writeFileSync(target, `${frontmatter}\n${rewritten.trimEnd()}\n`);
     }
 
+    // Each group is a folder: an "index" page makes the folder label a link.
     const groups = [...config.groups, ...(plan.unmapped.length ? [config.fallbackGroup] : [])];
-    const rootPages = ["index"];
     for (const group of groups) {
-      const pages = plan.included.filter((entry) => entry.group.slug === group.slug);
-      rootPages.push(`---${group.title}---`, ...pages.map((entry) => entry.route.slice(1)));
+      const pages = plan.included.filter((entry) => entry.group.slug === group.slug && !entry.index);
+      const authored = group.authored || [];
+      mkdirSync(path.join(contentDir, group.slug), { recursive: true });
+      for (const name of authored) cpSync(path.join(root, "home", `${name}.mdx`), path.join(contentDir, group.slug, `${name}.mdx`));
+      const meta = { title: group.title, defaultOpen: true, pages: [...pages.map((entry) => path.posix.basename(entry.route)), ...authored] };
+      writeFileSync(path.join(contentDir, group.slug, "meta.json"), `${JSON.stringify(meta, null, 2)}\n`);
     }
+    const rootPages = ["index", ...groups.map((group) => group.slug)];
     writeFileSync(path.join(contentDir, "meta.json"), `${JSON.stringify({ pages: rootPages }, null, 2)}\n`);
 
-    const home = path.join(root, "home", "index.mdx");
-    cpSync(home, path.join(contentDir, "index.mdx"));
+    cpSync(path.join(root, "home", "index.mdx"), path.join(contentDir, "index.mdx"));
 
     const generated = path.join(root, "src", "generated");
     mkdirSync(generated, { recursive: true });
     writeFileSync(
       path.join(generated, "source.json"),
-      `${JSON.stringify({ repository, ref, sha, docsPath: config.source.docsPath, pages: plan.included.length, skipped: plan.skipped.length }, null, 2)}\n`,
+      `${JSON.stringify(
+        {
+          repository,
+          ref,
+          sha,
+          docsPath: config.source.docsPath,
+          defaultRef: config.source.defaultRef,
+          pages: plan.included.length,
+          skipped: plan.skipped.length,
+          // Route to source file, and every file found in the source docs/ folder: used by `bun run check`.
+          routes: plan.included.map((entry) => ({ route: entry.route, source: `${config.source.docsPath}/${entry.file}` })),
+          files: files.map((file) => `${config.source.docsPath}/${file}`),
+        },
+        null,
+        2,
+      )}\n`,
     );
 
     console.log(`Synced ${plan.included.length} pages from ${repository}@${sha.slice(0, 7)} (${plan.skipped.length} internal notes excluded).`);
