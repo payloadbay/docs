@@ -1,0 +1,33 @@
+---
+title: Introduction
+description: Payload Bay is an open-source, self-hosted webhook gateway.
+---
+
+import { BookOpen, Braces, Cable, FolderGit2, Rocket, Server } from 'lucide-react';
+
+Payload Bay receives webhooks from providers, stores each one durably, optionally verifies and transforms it with a script, and delivers it to your applications with retries.
+
+<Cards>
+  <Card icon={<Rocket />} title="Get started" href="/get-started">
+    Your first webhook.
+  </Card>
+  <Card icon={<Server />} title="Self-hosting" href="/self-hosting">
+    Install and run an instance.
+  </Card>
+  <Card icon={<BookOpen />} title="Using Payload Bay" href="/using/permissions">
+    Permissions and delivery.
+  </Card>
+  <Card icon={<Braces />} title="API Reference" href="/api-reference">
+    Endpoints and playground.
+  </Card>
+  <Card icon={<Cable />} title="Runner" href="/runner/overview">
+    Deliver into private networks.
+  </Card>
+  <Card icon={<FolderGit2 />} title="Project" href="/project/contributing">
+    Releases, licensing, contributing.
+  </Card>
+</Cards>
+
+<Callout type="warn" title="Before you expose an instance">
+Work through the [public instance checklist](/self-hosting/public-instance) and review [authentication](/self-hosting/authentication). Registration is invitation-only by default.
+</Callout>

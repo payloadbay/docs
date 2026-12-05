@@ -6,15 +6,17 @@ import {
   DocsTitle,
   EditOnGitHub,
   MarkdownCopyButton,
-} from 'fumadocs-ui/layouts/notebook/page';
+  ViewOptionsPopover,
+} from 'fumadocs-ui/layouts/docs/page';
 import { Pencil } from 'lucide-react';
 import { notFound } from 'next/navigation';
+import path from 'node:path';
 import { getMDXComponents } from '@/components/mdx';
 import type { Metadata } from 'next';
 import { docsRepo, productRepo, defaultBranch, openapiSource } from '@/lib/shared';
 import { OpenAPIPage } from '@/components/api-page';
 
-export default async function Page(props: PageProps<'/[...slug]'>) {
+export default async function Page(props: PageProps<'/[[...slug]]'>) {
   const params = await props.params;
   const page = source.getPage(params.slug);
   if (!page) notFound();
@@ -32,6 +34,9 @@ export default async function Page(props: PageProps<'/[...slug]'>) {
       <DocsPage full>
         <DocsTitle>{page.data.title}</DocsTitle>
         <DocsDescription>{page.data.description}</DocsDescription>
+        <div className="flex flex-row flex-wrap gap-2 items-center border-b pb-6">
+          <ViewOptionsPopover githubUrl={`https://github.com/${productRepo.user}/${productRepo.repo}/blob/${defaultBranch}/${openapiSource}`} />
+        </div>
         <DocsBody>
           <OpenAPIPage {...page.data.getOpenAPIPageProps()} />
         </DocsBody>
@@ -41,40 +46,46 @@ export default async function Page(props: PageProps<'/[...slug]'>) {
   }
 
   const MDX = page.data.body;
-  const markdownUrl = `/llms.mdx${page.url}.md`;
-  // Pages synced from the product repository edit their source file there;
-  // the few site-owned pages edit their file in this repository.
-  const editUrl = page.data.source
-    ? `https://github.com/${productRepo.user}/${productRepo.repo}/edit/${defaultBranch}/${page.data.source}`
-    : `https://github.com/${docsRepo.user}/${docsRepo.repo}/edit/${defaultBranch}/home/${page.url.split('/').pop()}.mdx`;
+  const markdownUrl = `/llms.mdx${page.url === '/' ? '/index' : page.url}.md`;
+  // Pages synced from the product repository link their source file there;
+  // the few site-owned pages link their file in this repository.
+  const githubUrl = page.data.source
+    ? `https://github.com/${productRepo.user}/${productRepo.repo}/blob/${defaultBranch}/${page.data.source}`
+    : `https://github.com/${docsRepo.user}/${docsRepo.repo}/blob/${defaultBranch}/home/${path.posix.basename(page.path)}`;
 
   return (
-    <DocsPage toc={page.data.toc} full={page.data.full}>
+    <DocsPage
+      toc={page.data.toc}
+      full={page.data.full}
+      // a page without headings (the Introduction) shows no "On this page" panel or dropdown
+      tableOfContent={{ enabled: page.data.toc.length > 0 }}
+      tableOfContentPopover={{ enabled: page.data.toc.length > 0 }}
+    >
       <DocsTitle>{page.data.title}</DocsTitle>
       {page.data.descriptionInBody ? null : <DocsDescription className="mb-0">{page.data.description}</DocsDescription>}
-      <div className="flex flex-row gap-2 items-center border-b pb-6">
+      <div className="flex flex-row flex-wrap gap-2 items-center border-b pb-6">
         <MarkdownCopyButton markdownUrl={markdownUrl} />
+        <ViewOptionsPopover markdownUrl={markdownUrl} githubUrl={githubUrl} />
       </div>
       <DocsBody>
         <MDX components={getMDXComponents()} />
       </DocsBody>
-      {editOnGitHub(editUrl)}
+      {editOnGitHub(githubUrl.replace('/blob/', '/edit/'))}
     </DocsPage>
   );
 }
 
 export async function generateStaticParams() {
-  // the landing page at "/" is rendered by app/(home)
-  return source.generateParams().filter((params) => params.slug.length > 0);
+  return source.generateParams();
 }
 
-export async function generateMetadata(props: PageProps<'/[...slug]'>): Promise<Metadata> {
+export async function generateMetadata(props: PageProps<'/[[...slug]]'>): Promise<Metadata> {
   const params = await props.params;
   const page = source.getPage(params.slug);
   if (!page) notFound();
 
   return {
-    title: page.data.title,
+    title: page.url === '/' ? { absolute: 'Payload Bay documentation' } : page.data.title,
     description: page.data.description,
   };
 }

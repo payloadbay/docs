@@ -21,8 +21,9 @@
     {
       "title": "Get started",
       "slug": "get-started",
+      "entry": "introduction",
       "icon": "Rocket",
-      "description": "Run Payload Bay and receive a first webhook",
+      "description": "Your first webhook",
       "pages": [
         {
           "source": "get-started.md",
@@ -40,7 +41,7 @@
       "title": "Self-hosting",
       "slug": "self-hosting",
       "icon": "Server",
-      "description": "Install, secure and operate an instance",
+      "description": "Install and run an instance",
       "pages": [
         {
           "source": "self-hosting.md",
@@ -98,7 +99,7 @@
       "title": "Using Payload Bay",
       "slug": "using",
       "icon": "BookOpen",
-      "description": "Access, protection and delivery concepts",
+      "description": "Permissions and delivery",
       "pages": [
         {
           "source": "permissions.md",
@@ -150,7 +151,7 @@
       "title": "API Reference",
       "slug": "api-reference",
       "icon": "Braces",
-      "description": "Authentication and every /api/v1 operation",
+      "description": "Endpoints and playground",
       "rest": true,
       "pages": [
         {
@@ -170,7 +171,7 @@
       "title": "Runner",
       "slug": "runner",
       "icon": "Cable",
-      "description": "Deliver to receivers on a private network",
+      "description": "Deliver into private networks",
       "pages": [
         {
           "source": "runner/README.md",
@@ -193,7 +194,7 @@
       "title": "Project",
       "slug": "project",
       "icon": "FolderGit2",
-      "description": "Releases, licensing and contributing",
+      "description": "Releases and licensing",
       "pages": [
         {
           "source": "releases/policy.md",

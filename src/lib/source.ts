@@ -43,6 +43,20 @@ function apiReferenceFolder(): LoaderPlugin {
   };
 }
 
+// The entry page of the site (docs.config.json "entry") sits in its group's tab but is served at "/".
+function entryPage(): LoaderPlugin {
+  const group = config.groups.find((entry) => 'entry' in entry && entry.entry);
+
+  return {
+    name: 'entry-page',
+    transformStorage({ storage }) {
+      if (!group || !('entry' in group)) return;
+      const file = storage.read(`${group.slug}/${group.entry}.mdx`);
+      if (file?.format === 'page') file.slugs = [];
+    },
+  };
+}
+
 export const source = loader(
   {
     docs: docs.toFumadocsSource(),
@@ -52,7 +66,7 @@ export const source = loader(
   {
     baseUrl: docsRoute,
     // method badges next to the operations in the sidebar
-    plugins: [openapi.loaderPlugin(), apiReferenceFolder()],
+    plugins: [openapi.loaderPlugin(), apiReferenceFolder(), entryPage()],
     icon(name) {
       if (name && name in icons) return createElement(icons[name as keyof typeof icons]);
     },

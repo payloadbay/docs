@@ -8,7 +8,8 @@ repository, not here.
 
 - Edit `docs.config.json` to change groups, page order, titles, slugs or the
   exclusion list. Unmapped pages appear in a fallback group with a warning.
-- `home/` holds the authored pages (landing page, contributing, snippets). Keep them
+- `home/` holds the authored pages (the Introduction served at `/`, contributing,
+  snippets). There is no marketing landing page; payloadbay.dev is the website. Keep them
   short and accurate; only link to pages that exist.
 - Use Fumadocs components and its theme. Do not recreate sidebar, search, code
   blocks, callouts, TOC or navigation. The theme is the stock `neutral` preset with

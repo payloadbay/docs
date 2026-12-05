@@ -34,8 +34,10 @@ Environment variables for the sync step:
 
 ## Theme and layout
 
-The site uses the stock Fumadocs `neutral` preset and the built-in Notebook
-layout. `src/app/global.css` overrides one thing: the primary colour, set to the
+The site uses the stock Fumadocs `neutral` preset and the built-in Docs
+layout (the one fumadocs.dev uses). The site has no separate landing page: `/` is the
+Introduction page (`home/introduction.mdx`), the first page of the group whose
+`entry` names it in `docs.config.json`. `src/app/global.css` overrides one thing: the primary colour, set to the
 Payload Bay blue. Do not override other `--color-fd-*` variables, font sizes or
 link styles; change the preset or layout instead.
 
