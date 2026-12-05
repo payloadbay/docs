@@ -8,12 +8,15 @@ repository, not here.
 
 - Edit `docs.config.json` to change groups, page order, titles, slugs or the
   exclusion list. Unmapped pages appear in a fallback group with a warning.
-- `home/index.mdx` is the only authored page. Keep it short and accurate; only
-  link to pages that exist.
-- Use Fumadocs components and its theme variables. Do not recreate sidebar,
-  search, code blocks, callouts, TOC or navigation. Colors come from the
-  canonical brand theme (`src/styles/brand.css`, copied unchanged from
-  payloadbay/brand); do not invent colors or logo variants.
+- `home/` holds the authored pages (landing page, contributing, snippets). Keep them
+  short and accurate; only link to pages that exist.
+- Use Fumadocs components and its theme. Do not recreate sidebar, search, code
+  blocks, callouts, TOC or navigation. The theme is the stock `neutral` preset with
+  one override, the brand blue as `--color-fd-primary`; do not add other colours,
+  font sizes or link styles. See the README sections on theme, navigation, the API
+  reference and Markdown to components.
+- The OpenAPI document is generated from the product repository's contract code at
+  build time; never commit a copy and never put tokens in the build.
 - No em dashes, en dashes or emoji in site-owned copy; `bun run check` enforces it.
 - Do not change DNS or the Pages custom domain; follow DOMAIN.md.
 

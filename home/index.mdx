@@ -3,44 +3,77 @@ title: Payload Bay documentation
 description: Install, operate and integrate Payload Bay, the self-hosted webhook gateway.
 ---
 
-Payload Bay is an open-source, self-hosted webhook gateway. It receives webhooks from providers, stores each one durably, optionally verifies and transforms it with a script, and delivers it to your applications with retries. These pages cover installing an instance, operating it and using its API.
+import { BookOpen, Braces, Cable, FolderGit2, Rocket, Server } from 'lucide-react';
 
-## Self-hosting
+Payload Bay is an open-source, self-hosted webhook gateway. It receives webhooks from providers, stores each one durably, optionally verifies and transforms it with a script, and delivers it to your applications with retries.
 
-Start with the [Self-hosting](/self-hosting) page. It leads from choosing a setup through installation and the first owner to backups and upgrades.
+```mermaid
+flowchart LR
+  provider["Provider"] -->|webhook| bay["Payload Bay"]
+  bay -->|"stored, then 200"| provider
+  bay -->|"delivery with retries"| app["Your application"]
+  bay -->|"claimed by the Runner"| runner["Runner"]
+  runner --> private["Private receiver"]
+```
 
-<Steps>
-<Step>
+<Cards>
+  <Card icon={<Rocket />} title="Get started" href="/get-started">
+    Run Payload Bay with Docker and receive a first webhook.
+  </Card>
+  <Card icon={<Server />} title="Self-hosting" href="/self-hosting">
+    Choose a setup, secure it, create the first owner and keep it running.
+  </Card>
+  <Card icon={<BookOpen />} title="Using Payload Bay" href="/using/permissions">
+    Permissions, request protection and how delivery works.
+  </Card>
+  <Card icon={<Braces />} title="API Reference" href="/api-reference">
+    Authentication and every operation of the versioned /api/v1 interface.
+  </Card>
+  <Card icon={<Cable />} title="Runner" href="/runner/overview">
+    Deliver to receivers on a private network without opening a port.
+  </Card>
+  <Card icon={<FolderGit2 />} title="Project" href="/project/contributing">
+    Release policy, licensing and how to improve these pages.
+  </Card>
+</Cards>
 
-### Install an instance
+## Install an instance
 
-Follow the [installation guide](/self-hosting/installation) for the Docker Compose setup, or use the smaller [single-container deployment](/self-hosting/single-container) to try it out.
+<Tabs groupId="setup" persist items={['Single container', 'Operator installation']}>
+<Tab value="Single container">
 
-</Step>
-<Step>
+The quickest way to try Payload Bay. It builds from source and forwards to health-checked targets, but has no executor for scripted endpoints. See [Single container](/self-hosting/single-container).
 
-### Secure it and create the first owner
+```sh
+docker compose --env-file /secure/payloadbay.env -f deploy/compose.single.yml up -d --build
+```
 
-Review the [public instance checklist](/self-hosting/public-instance) and [authentication](/self-hosting/authentication) before you expose the instance to the internet, then [create the first owner](/get-started#create-the-first-owner).
+</Tab>
+<Tab value="Operator installation">
 
-</Step>
-<Step>
+Prebuilt images from one coordinated release, with the executor for scripted endpoints. See [Operator installation](/self-hosting/installation).
 
-### Receive your first webhook
+```sh
+docker compose --env-file /secure/operator.env --env-file images.env -f compose.yml up -d
+```
 
-Pick a provider in the [integration examples](/get-started/first-webhook), copy its verification script into a route and point the provider at the route URL.
+</Tab>
+</Tabs>
 
-</Step>
-</Steps>
+<Callout type="warn" title="Before you expose the instance">
+Work through the [public instance checklist](/self-hosting/public-instance) and review [authentication](/self-hosting/authentication). Registration is invitation-only by default.
+</Callout>
 
-## Where to go next
+## Questions
 
-- [API](/using/api): the versioned `/api/v1` interface, tokens and what each call can do.
-- [Permissions](/using/permissions): how organization, workspace and project access combine.
-- [Request protection](/using/request-protection): limits and checks applied to incoming requests.
-- [Backup](/self-hosting/backup), [upgrades](/self-hosting/upgrades) and [retention](/self-hosting/retention): keep your data safe, current and your database small.
-- [Runner overview](/runner/overview): deliver to receivers on a private network without opening a port.
-
-## Contribute
-
-Every page has an **Edit this page** link that opens its source file in the Payload Bay repository. See [Contributing to the docs](/project/contributing).
+<Accordions type="single">
+<Accordion title="Can my application receive the same webhook twice?">
+Yes. Delivery is at least once, so an application should ignore duplicates. Each delivery carries an `x-payloadbay-delivery-id` header that can be used for that. See [Get started](/get-started).
+</Accordion>
+<Accordion title="What happens when my application is offline?">
+The request is stored before the provider receives a response. Payload Bay retries the delivery until it arrives or you stop it, and you can replay any event by hand.
+</Accordion>
+<Accordion title="Where do these pages come from?">
+The text is written as Markdown next to the code in the [Payload Bay repository](https://github.com/payloadbay/payloadbay/tree/master/docs) and this site rebuilds from it. Every page has an **Edit this page** link to its source file. See [Contributing to the docs](/project/contributing).
+</Accordion>
+</Accordions>

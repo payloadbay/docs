@@ -21,40 +21,46 @@
     {
       "title": "Get started",
       "slug": "get-started",
+      "icon": "Rocket",
+      "description": "Run Payload Bay and receive a first webhook",
       "pages": [
         {
           "source": "get-started.md",
-          "slug": "index"
+          "slug": "index",
+          "title": "Get started"
         },
         {
           "source": "integrations/examples.md",
           "slug": "first-webhook",
-          "title": "Webhook integration examples"
+          "title": "Webhook examples"
         }
       ]
     },
     {
       "title": "Self-hosting",
       "slug": "self-hosting",
+      "icon": "Server",
+      "description": "Install, secure and operate an instance",
       "pages": [
         {
           "source": "self-hosting.md",
           "slug": "index",
-          "title": "Self-hosting"
+          "title": "Overview"
         },
         {
           "source": "deployment/README.md",
           "slug": "installation",
-          "title": "Installation"
+          "title": "Operator installation"
         },
         {
           "source": "deployment/single-container.md",
           "slug": "single-container",
-          "title": "Single-container deployment"
+          "title": "Single container"
         },
         {
           "source": "deployment/public-instance.md",
-          "slug": "public-instance"
+          "slug": "public-instance",
+          "title": "Invitation-only public instance"
         },
         {
           "source": "deployment/authentication.md",
@@ -63,110 +69,170 @@
         },
         {
           "source": "deployment/backup.md",
-          "slug": "backup"
+          "slug": "backup",
+          "title": "Backup and recovery"
         },
         {
           "source": "deployment/upgrades.md",
-          "slug": "upgrades"
+          "slug": "upgrades",
+          "title": "Upgrades"
         },
         {
           "source": "deployment/retention.md",
-          "slug": "retention"
+          "slug": "retention",
+          "title": "Event retention"
         },
         {
           "source": "deployment/executor.md",
-          "slug": "executor"
+          "slug": "executor",
+          "title": "Executor modes"
         },
         {
           "source": "deployment/diagnostic-recording.md",
-          "slug": "diagnostic-recording"
+          "slug": "diagnostic-recording",
+          "title": "Diagnostic recording"
         }
       ]
     },
     {
       "title": "Using Payload Bay",
       "slug": "using",
+      "icon": "BookOpen",
+      "description": "Access, protection and delivery concepts",
       "pages": [
         {
-          "source": "api.md",
-          "slug": "api",
-          "title": "API"
+          "source": "permissions.md",
+          "slug": "permissions",
+          "title": "Permissions"
         },
         {
-          "source": "permissions.md",
-          "slug": "permissions"
+          "source": "account.md",
+          "slug": "account",
+          "title": "Account and sessions"
         },
         {
           "source": "organization-usage.md",
-          "slug": "organization-usage"
+          "slug": "organization-usage",
+          "title": "Organization usage"
         },
         {
           "source": "request-protection.md",
-          "slug": "request-protection"
+          "slug": "request-protection",
+          "title": "Request protection"
         },
         {
           "source": "request-client.md",
-          "slug": "request-client"
+          "slug": "request-client",
+          "title": "Request tools"
+        },
+        {
+          "source": "api.md",
+          "slug": "forwarding",
+          "title": "Forwarding to healthy targets",
+          "sections": [
+            "Forwarding to healthy targets"
+          ]
+        },
+        {
+          "source": "api.md",
+          "slug": "administration",
+          "title": "Instance administration",
+          "sections": [
+            "Jobs and queues",
+            "Installation configuration",
+            "Saved TypeScript checks",
+            "Organization passkey policy"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "API Reference",
+      "slug": "api-reference",
+      "icon": "Braces",
+      "description": "Authentication and every /api/v1 operation",
+      "rest": true,
+      "pages": [
+        {
+          "source": "api.md",
+          "slug": "index",
+          "title": "Overview",
+          "preamble": true,
+          "sections": [
+            "Authentication and real effects",
+            "Versions, replay and filters"
+          ],
+          "append": "api-examples"
         }
       ]
     },
     {
       "title": "Runner",
       "slug": "runner",
+      "icon": "Cable",
+      "description": "Deliver to receivers on a private network",
       "pages": [
         {
           "source": "runner/README.md",
           "slug": "overview",
-          "title": "Runner overview"
+          "title": "Overview"
         },
         {
           "source": "runner/outbound-delivery.md",
-          "slug": "outbound-delivery"
+          "slug": "outbound-delivery",
+          "title": "Outbound Runner"
         },
         {
           "source": "runner/forwarding-target.md",
-          "slug": "forwarding-target"
-        }
-      ]
-    },
-    {
-      "title": "Releases",
-      "slug": "releases",
-      "pages": [
-        {
-          "source": "releases/policy.md",
-          "slug": "policy"
-        },
-        {
-          "source": "releases/readiness.md",
-          "slug": "readiness"
-        },
-        {
-          "source": "releases/acceptance.md",
-          "slug": "acceptance"
-        },
-        {
-          "source": "releases/single-container-image.md",
-          "slug": "single-container-image"
+          "slug": "forwarding-target",
+          "title": "Forwarding target"
         }
       ]
     },
     {
       "title": "Project",
       "slug": "project",
+      "icon": "FolderGit2",
+      "description": "Releases, licensing and contributing",
       "pages": [
         {
+          "source": "releases/policy.md",
+          "slug": "release-policy",
+          "title": "Release policy"
+        },
+        {
+          "source": "releases/readiness.md",
+          "slug": "release-readiness",
+          "title": "Release readiness"
+        },
+        {
+          "source": "releases/acceptance.md",
+          "slug": "release-acceptance",
+          "title": "Release acceptance"
+        },
+        {
+          "source": "releases/single-container-image.md",
+          "slug": "image-publication",
+          "title": "Image publication"
+        },
+        {
           "source": "licensing-decision.md",
-          "slug": "licensing"
+          "slug": "licensing",
+          "title": "Licensing decision"
         },
         {
           "source": "brand-usage.md",
-          "slug": "brand-usage"
+          "slug": "brand-usage",
+          "title": "Brand usage"
         }
       ],
       "authored": [
         "contributing"
       ]
     }
-  ]
+  ],
+  "openapi": {
+    "contractsPath": "packages/contracts",
+    "exampleServer": "https://payloadbay.example.com"
+  }
 }

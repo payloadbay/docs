@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { buildPlan, extractDescription, extractTitle, isExcluded, rewriteLinks, splitSummary } from "./sync-docs.mjs";
+import { buildPlan, escapeMdx, extractDescription, extractTitle, isExcluded, rewriteLinks, selectSections, slugify, splitSections, splitSummary } from "./sync-docs.mjs";
 
 const context = {
   routes: new Map([
@@ -73,4 +73,43 @@ test("an index page maps to the group route", () => {
   const config = { exclude: [], fallbackGroup: { title: "More", slug: "more" }, groups: [{ title: "G", slug: "g", pages: [{ source: "a.md", slug: "index" }, { source: "b.md", slug: "b" }] }] };
   const { included } = buildPlan(["a.md", "b.md"], config);
   assert.deepEqual(included.map((entry) => entry.route), ["/g", "/g/b"]);
+});
+
+const sample = "# API\n\nIntro paragraph.\n\n## One\n\nFirst.\n\n```md\n## not a heading\n```\n\n## Two\n\nSecond.\n\n### Nested\n\nDeep.\n";
+
+test("a page body splits at H2 headings and ignores code fences", () => {
+  const { preamble, sections } = splitSections(sample);
+  assert.match(preamble, /Intro paragraph/);
+  assert.deepEqual(sections.map((section) => section.heading), ["One", "Two"]);
+});
+
+test("selectSections keeps the named sections, with their subsections, and optionally the preamble", () => {
+  const picked = selectSections(sample, { preamble: true, sections: ["Two"] });
+  assert.match(picked, /Intro paragraph/);
+  assert.match(picked, /Second\./);
+  assert.match(picked, /### Nested/);
+  assert.doesNotMatch(picked, /First\./);
+  assert.throws(() => selectSections(sample, { sections: ["Missing"] }), /not found/);
+});
+
+test("one source file can feed several pages, and anchors resolve to the page holding the heading", () => {
+  const config = {
+    exclude: [],
+    fallbackGroup: { title: "More", slug: "more" },
+    groups: [
+      { title: "A", slug: "a", pages: [{ source: "api.md", slug: "index", preamble: true }] },
+      { title: "B", slug: "b", pages: [{ source: "api.md", slug: "forwarding", sections: ["Two"] }] },
+    ],
+  };
+  const plan = buildPlan(["api.md"], config);
+  assert.deepEqual(plan.included.map((entry) => entry.route), ["/a", "/b/forwarding"]);
+  assert.deepEqual(plan.unmapped, []);
+  const anchors = new Map([[`api.md#${slugify("Two")}`, "/b/forwarding"]]);
+  const routes = new Map([["api.md", "/a"]]);
+  const context = { routes, anchors, blobBase: "b", treeBase: "t", docsPrefix: "docs", fromFile: "get-started.md" };
+  assert.equal(rewriteLinks("[x](api.md#two) [y](api.md)", context), "[x](/b/forwarding#two) [y](/a)");
+});
+
+test("escapeMdx escapes braces in prose and leaves code alone", () => {
+  assert.equal(escapeMdx("Use {id} and `{id}`.\n```\n{id}\n```"), "Use \\{id\\} and `{id}`.\n```\n{id}\n```");
 });
