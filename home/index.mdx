@@ -1,0 +1,46 @@
+---
+title: Payload Bay documentation
+description: Install, operate and integrate Payload Bay, the self-hosted webhook gateway.
+---
+
+Payload Bay is an open-source, self-hosted webhook gateway. It receives webhooks from providers, stores each one durably, optionally verifies and transforms it with a script, and delivers it to your applications with retries. These pages cover installing an instance, operating it and using its API.
+
+## Self-hosting
+
+Start with the [Self-hosting](/self-hosting) page. It leads from choosing a setup through installation and the first owner to backups and upgrades.
+
+<Steps>
+<Step>
+
+### Install an instance
+
+Follow the [installation guide](/self-hosting/installation) for the Docker Compose setup, or use the smaller [single-container deployment](/self-hosting/single-container) to try it out.
+
+</Step>
+<Step>
+
+### Secure it and create the first owner
+
+Review the [public instance checklist](/self-hosting/public-instance) and [authentication](/self-hosting/authentication) before you expose the instance to the internet, then [create the first owner](/get-started#create-the-first-owner).
+
+</Step>
+<Step>
+
+### Receive your first webhook
+
+Pick a provider in the [integration examples](/get-started/first-webhook), copy its verification script into a route and point the provider at the route URL.
+
+</Step>
+</Steps>
+
+## Where to go next
+
+- [API](/using/api): the versioned `/api/v1` interface, tokens and what each call can do.
+- [Permissions](/using/permissions): how organization, workspace and project access combine.
+- [Request protection](/using/request-protection): limits and checks applied to incoming requests.
+- [Backup](/self-hosting/backup), [upgrades](/self-hosting/upgrades) and [retention](/self-hosting/retention): keep your data safe, current and your database small.
+- [Runner overview](/runner/overview): deliver to receivers on a private network without opening a port.
+
+## Contribute
+
+Every page has an **Edit this page** link that opens its source file in the Payload Bay repository. See [Contributing to the docs](/project/contributing).

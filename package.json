@@ -1,0 +1,43 @@
+{
+  "name": "@payloadbay/docs",
+  "private": true,
+  "scripts": {
+    "sync": "node scripts/sync-docs.mjs",
+    "dev": "bun run sync && next dev",
+    "build": "bun run sync && next build",
+    "check:links": "node scripts/check-site.mjs",
+    "check": "bun run check:links",
+    "preview": "bunx serve out -l 4175",
+    "types:check": "next typegen && tsc --noEmit",
+    "lint": "eslint",
+    "test": "node --test scripts/sync-docs.test.mjs"
+  },
+  "dependencies": {
+    "fumadocs-core": "16.19.11",
+    "fumadocs-mdx": "15.6.6",
+    "fumadocs-ui": "npm:@fumadocs/base-ui@16.19.11",
+    "lucide-react": "^1.87.0",
+    "next": "16.5.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "@fontsource-variable/inter": "5.3.0",
+    "@heroui/styles": "3.2.7",
+    "zod": "^4.1.0",
+    "unist-util-visit": "^5.0.0"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4.3.5",
+    "@types/mdx": "^2.0.14",
+    "@types/node": "^26.6.11",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "postcss": "^8.5.34",
+    "serve": "^14.2.8",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^5.9.3",
+    "eslint": "^9.39.4",
+    "eslint-config-next": "16.5.0"
+  },
+  "packageManager": "bun@1.3.14",
+  "license": "AGPL-3.0-only"
+}
