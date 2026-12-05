@@ -1,0 +1,89 @@
+{
+  "source": {
+    "repository": "payloadbay/payloadbay",
+    "docsPath": "docs",
+    "defaultRef": "master"
+  },
+  "siteUrl": "https://docs.payloadbay.dev",
+  "exclude": [
+    "README.md",
+    "review-*.md",
+    "*-review-*.md",
+    "*-audit.md",
+    "*-plan.md",
+    "ui-ux-rules.md",
+    "dashboard-navigation.md",
+    "performance.md",
+    "landing-page.md",
+    "specs/**",
+    "plans/**"
+  ],
+  "fallbackGroup": {
+    "title": "More",
+    "slug": "more"
+  },
+  "groups": [
+    {
+      "title": "Get started",
+      "slug": "get-started",
+      "pages": [
+        { "source": "deployment/README.md", "slug": "installation", "title": "Installation" },
+        { "source": "deployment/single-container.md", "slug": "single-container", "title": "Single-container deployment" },
+        { "source": "integrations/examples.md", "slug": "first-webhook", "title": "Webhook integration examples" }
+      ]
+    },
+    {
+      "title": "Self-hosting",
+      "slug": "self-hosting",
+      "pages": [
+        { "source": "deployment/public-instance.md", "slug": "public-instance" },
+        { "source": "deployment/authentication.md", "slug": "authentication", "title": "Authentication" },
+        { "source": "deployment/bootstrap.md", "slug": "bootstrap" },
+        { "source": "deployment/backup.md", "slug": "backup" },
+        { "source": "deployment/retention.md", "slug": "retention" },
+        { "source": "deployment/executor.md", "slug": "executor" },
+        { "source": "deployment/diagnostic-recording.md", "slug": "diagnostic-recording" },
+        { "source": "coolify-previews.md", "slug": "coolify-previews" }
+      ]
+    },
+    {
+      "title": "Using Payload Bay",
+      "slug": "using",
+      "pages": [
+        { "source": "api.md", "slug": "api", "title": "API" },
+        { "source": "permissions.md", "slug": "permissions" },
+        { "source": "organization-usage.md", "slug": "organization-usage" },
+        { "source": "request-protection.md", "slug": "request-protection" },
+        { "source": "request-client.md", "slug": "request-client" }
+      ]
+    },
+    {
+      "title": "Runner",
+      "slug": "runner",
+      "pages": [
+        { "source": "runner/README.md", "slug": "overview", "title": "Runner overview" },
+        { "source": "runner/outbound-delivery.md", "slug": "outbound-delivery" },
+        { "source": "runner/forwarding-target.md", "slug": "forwarding-target" },
+        { "source": "runner.md", "slug": "protocol", "title": "Runner protocol" }
+      ]
+    },
+    {
+      "title": "Releases",
+      "slug": "releases",
+      "pages": [
+        { "source": "releases/policy.md", "slug": "policy" },
+        { "source": "releases/readiness.md", "slug": "readiness" },
+        { "source": "releases/acceptance.md", "slug": "acceptance" },
+        { "source": "releases/single-container-image.md", "slug": "single-container-image" }
+      ]
+    },
+    {
+      "title": "Project",
+      "slug": "project",
+      "pages": [
+        { "source": "licensing-decision.md", "slug": "licensing" },
+        { "source": "brand-usage.md", "slug": "brand-usage" }
+      ]
+    }
+  ]
+}
