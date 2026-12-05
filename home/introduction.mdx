@@ -1,43 +1,30 @@
 ---
 title: Introduction
-description: What Payload Bay is and where to find each part of the documentation.
+description: Payload Bay is an open-source, self-hosted webhook gateway.
 ---
 
 import { BookOpen, Braces, Cable, FolderGit2, Rocket, Server } from 'lucide-react';
 
-## What is Payload Bay?
-
-Payload Bay is an open-source, self-hosted webhook gateway. It receives webhooks from providers, stores each one durably, optionally verifies and transforms it with a script, and delivers it to your applications with retries.
-
-```mermaid
-flowchart LR
-  provider["Provider"] -->|webhook| bay["Payload Bay"]
-  bay -->|"stored, then 200"| provider
-  bay -->|"delivery with retries"| app["Your application"]
-  bay -->|"claimed by the Runner"| runner["Runner"]
-  runner --> private["Private receiver"]
-```
-
-## Documentation
+Payload Bay receives webhooks from providers, stores each one durably, optionally verifies and transforms it with a script, and delivers it to your applications with retries.
 
 <Cards>
   <Card icon={<Rocket />} title="Get started" href="/get-started">
-    Run Payload Bay with Docker and receive a first webhook.
+    Receive your first webhook.
   </Card>
   <Card icon={<Server />} title="Self-hosting" href="/self-hosting">
-    Choose a setup, secure it, create the first owner and keep it running.
+    Install and run an instance.
   </Card>
   <Card icon={<BookOpen />} title="Using Payload Bay" href="/using/permissions">
-    Permissions, request protection and how delivery works.
+    Permissions and delivery.
   </Card>
   <Card icon={<Braces />} title="API Reference" href="/api-reference">
-    Authentication and every operation of the versioned /api/v1 interface.
+    Endpoints and playground.
   </Card>
   <Card icon={<Cable />} title="Runner" href="/runner/overview">
-    Deliver to receivers on a private network without opening a port.
+    Deliver into private networks.
   </Card>
   <Card icon={<FolderGit2 />} title="Project" href="/project/contributing">
-    Release policy, licensing and how to improve these pages.
+    Releases, licensing, contributing.
   </Card>
 </Cards>
 

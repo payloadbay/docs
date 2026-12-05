@@ -54,7 +54,13 @@ export default async function Page(props: PageProps<'/[[...slug]]'>) {
     : `https://github.com/${docsRepo.user}/${docsRepo.repo}/blob/${defaultBranch}/home/${path.posix.basename(page.path)}`;
 
   return (
-    <DocsPage toc={page.data.toc} full={page.data.full}>
+    <DocsPage
+      toc={page.data.toc}
+      full={page.data.full}
+      // a page without headings (the Introduction) shows no "On this page" panel or dropdown
+      tableOfContent={{ enabled: page.data.toc.length > 0 }}
+      tableOfContentPopover={{ enabled: page.data.toc.length > 0 }}
+    >
       <DocsTitle>{page.data.title}</DocsTitle>
       {page.data.descriptionInBody ? null : <DocsDescription className="mb-0">{page.data.description}</DocsDescription>}
       <div className="flex flex-row flex-wrap gap-2 items-center border-b pb-6">
