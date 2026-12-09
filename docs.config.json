@@ -168,23 +168,23 @@
       ]
     },
     {
-      "title": "Runner",
-      "slug": "runner",
+      "title": "Crane",
+      "slug": "crane",
       "icon": "Cable",
       "description": "Deliver into private networks",
       "pages": [
         {
-          "source": "runner/README.md",
+          "source": "crane/README.md",
           "slug": "overview",
           "title": "Overview"
         },
         {
-          "source": "runner/outbound-delivery.md",
+          "source": "crane/outbound-delivery.md",
           "slug": "outbound-delivery",
-          "title": "Outbound Runner"
+          "title": "Outbound Crane"
         },
         {
-          "source": "runner/forwarding-target.md",
+          "source": "crane/forwarding-target.md",
           "slug": "forwarding-target",
           "title": "Forwarding target"
         }

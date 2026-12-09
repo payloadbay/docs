@@ -72,8 +72,10 @@ for (const { route, source } of info.routes) {
 }
 for (const file of pages) {
   const rel = path.relative(out, file);
-  if (/^(404|_not-found)/.test(rel)) continue;
-  const href = editLink(readFileSync(file, "utf8"));
+  const html = readFileSync(file, "utf8");
+  // Redirects from old addresses (public/runner) have no content to edit.
+  if (/^(404|_not-found)/.test(rel) || html.includes('http-equiv="refresh"')) continue;
+  const href = editLink(html);
   if (!href) failures.push(`${rel}: no "Edit this page" link`);
   else if (!href.startsWith(editBase) && !href.startsWith("https://github.com/payloadbay/docs/edit/master/home/")) failures.push(`${rel}: unexpected edit link ${href}`);
 }
