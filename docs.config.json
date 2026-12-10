@@ -51,7 +51,7 @@
         {
           "source": "deployment/README.md",
           "slug": "installation",
-          "title": "Operator installation"
+          "title": "Configuration and operation"
         },
         {
           "source": "deployment/single-container.md",
@@ -200,16 +200,6 @@
           "source": "releases/policy.md",
           "slug": "release-policy",
           "title": "Release policy"
-        },
-        {
-          "source": "releases/readiness.md",
-          "slug": "release-readiness",
-          "title": "Release readiness"
-        },
-        {
-          "source": "releases/acceptance.md",
-          "slug": "release-acceptance",
-          "title": "Release acceptance"
         },
         {
           "source": "releases/single-container-image.md",
