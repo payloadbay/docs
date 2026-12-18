@@ -102,6 +102,11 @@
       "description": "Permissions and delivery",
       "pages": [
         {
+          "source": "flows.md",
+          "slug": "flows",
+          "title": "Flows"
+        },
+        {
           "source": "permissions.md",
           "slug": "permissions",
           "title": "Permissions"
@@ -128,11 +133,20 @@
         },
         {
           "source": "api.md",
+          "slug": "secrets",
+          "title": "Secrets",
+          "sections": ["Secrets"]
+        },
+        {
+          "source": "api.md",
           "slug": "forwarding",
           "title": "Forwarding to healthy targets",
-          "sections": [
-            "Forwarding to healthy targets"
-          ]
+          "sections": ["Forwarding to healthy targets"]
+        },
+        {
+          "source": "integrations/alerts.md",
+          "slug": "alerts",
+          "title": "Failure alerts"
         },
         {
           "source": "api.md",
@@ -179,14 +193,9 @@
           "title": "Overview"
         },
         {
-          "source": "crane/outbound-delivery.md",
-          "slug": "outbound-delivery",
-          "title": "Outbound Crane"
-        },
-        {
-          "source": "crane/forwarding-target.md",
-          "slug": "forwarding-target",
-          "title": "Forwarding target"
+          "source": "crane/reference.md",
+          "slug": "reference",
+          "title": "Reference"
         }
       ]
     },
@@ -217,9 +226,7 @@
           "title": "Brand usage"
         }
       ],
-      "authored": [
-        "contributing"
-      ]
+      "authored": ["contributing"]
     }
   ],
   "openapi": {
