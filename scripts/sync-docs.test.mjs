@@ -84,12 +84,19 @@ test("a page body splits at H2 headings and ignores code fences", () => {
 });
 
 test("selectSections keeps the named sections, with their subsections, and optionally the preamble", () => {
-  const picked = selectSections(sample, { preamble: true, sections: ["Two"] });
+  const { body: picked, missing } = selectSections(sample, { preamble: true, sections: ["Two"] });
   assert.match(picked, /Intro paragraph/);
   assert.match(picked, /Second\./);
   assert.match(picked, /### Nested/);
   assert.doesNotMatch(picked, /First\./);
-  assert.throws(() => selectSections(sample, { sections: ["Missing"] }), /not found/);
+  assert.deepEqual(missing, []);
+});
+
+test("a section that is gone from the source is reported and the others are kept", () => {
+  const { body, missing } = selectSections(sample, { sections: ["Gone", "Two"] });
+  assert.match(body, /Second\./);
+  assert.deepEqual(missing, ["Gone"]);
+  assert.deepEqual(selectSections(sample, { sections: ["Gone"] }), { body: "", missing: ["Gone"] });
 });
 
 test("one source file can feed several pages, and anchors resolve to the page holding the heading", () => {
@@ -108,6 +115,7 @@ test("one source file can feed several pages, and anchors resolve to the page ho
   const routes = new Map([["api.md", "/a"]]);
   const context = { routes, anchors, blobBase: "b", treeBase: "t", docsPrefix: "docs", fromFile: "get-started.md" };
   assert.equal(rewriteLinks("[x](api.md#two) [y](api.md)", context), "[x](/b/forwarding#two) [y](/a)");
+  assert.equal(rewriteLinks("[z](api.md#gone)", { ...context, split: new Set(["api.md"]) }), "[z](b/docs/api.md#gone)");
 });
 
 test("escapeMdx escapes braces in prose and leaves code alone", () => {
