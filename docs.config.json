@@ -155,7 +155,6 @@
           "sections": [
             "Jobs and queues",
             "Installation configuration",
-            "Saved TypeScript checks",
             "Organization passkey policy"
           ]
         }
@@ -175,6 +174,7 @@
           "preamble": true,
           "sections": [
             "Authentication and real effects",
+            "Write, test and publish a flow",
             "Versions, replay and filters"
           ],
           "append": "api-examples"

@@ -132,16 +132,22 @@ export function splitSections(markdown) {
 }
 
 // Keeps only the named H2 sections (and optionally the preamble) of a page body.
+// The product repository can rename or remove a section at any time, so a name that is
+// gone is returned in `missing` instead of stopping the whole site from publishing.
 export function selectSections(markdown, { preamble = false, sections = [] }) {
   const parts = splitSections(markdown);
-  const missing = sections.filter((name) => !parts.sections.some((section) => section.heading === name));
-  if (missing.length) throw new Error(`section(s) not found in the source page: ${missing.join(", ")}`);
-  const kept = sections.map((name) => parts.sections.find((section) => section.heading === name).text.trimEnd());
-  return [preamble ? parts.preamble.trimEnd() : null, ...kept].filter(Boolean).join("\n\n");
+  const found = sections.map((name) => parts.sections.find((section) => section.heading === name));
+  const body = [preamble ? parts.preamble.trimEnd() : null, ...found.map((section) => section?.text.trimEnd())].filter(Boolean).join("\n\n");
+  return { body, missing: sections.filter((_name, index) => !found[index]) };
+}
+
+// GitHub Actions shows these on the run's summary page.
+function warn(message) {
+  console.warn(process.env.GITHUB_ACTIONS ? `::warning::${message}` : `warning: ${message}`);
 }
 
 // Resolves a relative link found in `fromFile` (docs-relative path).
-export function rewriteLinks(markdown, { fromFile, routes, anchors = new Map(), blobBase, treeBase, docsPrefix }) {
+export function rewriteLinks(markdown, { fromFile, routes, anchors = new Map(), split = new Set(), blobBase, treeBase, docsPrefix }) {
   const resolveTarget = (target) => {
     if (/^([a-z][a-z0-9+.-]*:|\/\/|#|mailto:)/i.test(target)) return target;
     const [pathPart, ...hashParts] = target.split("#");
@@ -149,7 +155,9 @@ export function rewriteLinks(markdown, { fromFile, routes, anchors = new Map(), 
     if (!pathPart) return target;
     const resolved = path.posix.normalize(path.posix.join(path.posix.dirname(fromFile), decodeURI(pathPart)));
     // A page that is split over several routes sends anchors to the route that holds the section.
-    if (routes.has(resolved)) return `${anchors.get(`${resolved}${hash}`) ?? routes.get(resolved)}${hash}`;
+    // A section of such a file that no page takes is only in the repository, so link there.
+    const unpublished = hash && split.has(resolved) && !anchors.has(`${resolved}${hash}`);
+    if (routes.has(resolved) && !unpublished) return `${anchors.get(`${resolved}${hash}`) ?? routes.get(resolved)}${hash}`;
     const insideDocs = !resolved.startsWith("..");
     const repoPath = insideDocs ? path.posix.join(docsPrefix, resolved) : path.posix.normalize(path.posix.join(docsPrefix, resolved));
     const isDirectory = pathPart.endsWith("/") || !path.posix.extname(repoPath);
@@ -298,31 +306,41 @@ async function main() {
     const files = listMarkdown(directory);
     const plan = buildPlan(files, config);
     if (plan.missing.length) {
-      console.warn(`warning: mapped in docs.config.json but absent from the source: ${plan.missing.join(", ")}`);
+      warn(`mapped in docs.config.json but absent from the source: ${plan.missing.join(", ")}`);
     }
     if (plan.unmapped.length) {
-      console.warn(`warning: unmapped pages placed in "${config.fallbackGroup.title}": ${plan.unmapped.join(", ")}`);
+      warn(`unmapped pages placed in "${config.fallbackGroup.title}": ${plan.unmapped.join(", ")}`);
     }
-
-    const routes = new Map();
-    for (const entry of plan.included) if (!routes.has(entry.file)) routes.set(entry.file, entry.route);
 
     const prepared = plan.included.map((entry) => {
       const raw = readFileSync(path.join(directory, entry.file), "utf8");
       const { title: heading, body } = extractTitle(raw);
-      const selected = entry.page.sections || entry.page.preamble ? selectSections(body, { preamble: entry.page.preamble, sections: entry.page.sections }) : body;
-      return { entry, heading, body: selected };
+      if (!entry.page.sections && !entry.page.preamble) return { entry, heading, body };
+      const selected = selectSections(body, { preamble: entry.page.preamble, sections: entry.page.sections });
+      if (selected.missing.length) warn(`section(s) in docs.config.json but not in ${entry.file}, left out of ${entry.route}: ${selected.missing.join(", ")}`);
+      return { entry, heading, body: selected.body };
+    }).filter(({ entry, body }) => {
+      if (body || !entry.page.sections) return true;
+      warn(`${entry.route} is not published: none of its sections are in ${entry.file}`);
+      return false;
     });
+    plan.included = prepared.map(({ entry }) => entry);
+
+    const routes = new Map();
+    for (const entry of plan.included) if (!routes.has(entry.file)) routes.set(entry.file, entry.route);
 
     // Anchors of a file that is split over several pages resolve to the page holding the heading.
     const anchors = new Map();
+    const split = new Set();
     for (const { entry, body } of prepared) {
       if (!entry.page.sections && !entry.page.preamble) continue;
+      split.add(entry.file);
       for (const [, , text] of mapProse(body, (line) => line).matchAll(/^(#{2,4})\s+(.+?)\s*#*\s*$/gm)) anchors.set(`${entry.file}#${slugify(text)}`, entry.route);
     }
     const linkContext = {
       routes,
       anchors,
+      split,
       blobBase: `https://github.com/${repository}/blob/${ref}`,
       treeBase: `https://github.com/${repository}/tree/${ref}`,
       docsPrefix: config.source.docsPath,

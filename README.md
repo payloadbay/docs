@@ -47,7 +47,11 @@ Each group in `docs.config.json` becomes a root folder, which Fumadocs shows as 
 sidebar tab (`icon` is a Lucide icon name from `src/lib/source.ts`). One source file
 can feed several pages: an entry with `sections` (H2 headings) and/or `preamble`
 takes only those parts, and anchors in other pages follow to the page that holds
-the heading. `docs/api.md` is split this way into the API overview and two guides.
+the heading. A listed section that no longer exists in the product repository is left
+out with a warning on the workflow run, and the rest of the site is still published;
+update `docs.config.json` when that happens. Links to a section that no page takes go
+to the file on GitHub. `docs/api.md` is split this way into the API overview and
+several guides.
 An entry with `append` adds an authored snippet from `home/snippets/` to the page.
 
 ## API reference
