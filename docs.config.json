@@ -49,6 +49,11 @@
           "title": "Overview"
         },
         {
+          "source": "editions.md",
+          "slug": "editions",
+          "title": "Editions"
+        },
+        {
           "source": "deployment/README.md",
           "slug": "installation",
           "title": "Configuration and operation"
@@ -209,6 +214,11 @@
           "source": "releases/policy.md",
           "slug": "release-policy",
           "title": "Release policy"
+        },
+        {
+          "source": "releases/support.md",
+          "slug": "support",
+          "title": "Supported versions"
         },
         {
           "source": "releases/single-container-image.md",
