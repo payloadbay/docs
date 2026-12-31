@@ -69,6 +69,11 @@
           "title": "Invitation-only public instance"
         },
         {
+          "source": "deployment/billing.md",
+          "slug": "billing",
+          "title": "Selling plans"
+        },
+        {
           "source": "deployment/authentication.md",
           "slug": "authentication",
           "title": "Authentication"
