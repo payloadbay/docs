@@ -30,6 +30,8 @@
 
 # Payload Bay documentation site
 
+[Payload Bay](https://github.com/payloadbay/payloadbay) is an open-source webhook gateway: it receives webhooks, stores them and delivers them to your app, even if the app is offline or has no public address.
+
 This repository builds the documentation site with [Fumadocs](https://fumadocs.dev) and Next.js and publishes it to GitHub Pages. The text itself is not here: it lives in [`docs/`](https://github.com/payloadbay/payloadbay/tree/master/docs) of the product repository, as plain Markdown next to the code.
 
 ## Edit a page
